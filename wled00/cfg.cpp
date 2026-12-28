@@ -139,6 +139,7 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
   JsonObject ethernet = doc["eth"];
   CJSON(ethernetType, ethernet["type"]);
   // NOTE: Ethernet configuration takes priority over other use of pins
+  delay(1000); // added JPS 6/2/2026 to fix boot isue in 0.16.0 when ethernet cable plugged in a boottime
   initEthernet();
 #endif
 

@@ -108,7 +108,7 @@ static bool limiterOn = false;                 // bool: enable / disable dynamic
 static bool limiterOn = true;
 #endif
 static uint16_t attackTime =  80;             // int: attack time in milliseconds. Default 0.08sec
-static uint16_t decayTime = 1400;             // int: decay time in milliseconds.  Default 1.40sec
+static uint16_t decayTime = 80;             // int: decay time in milliseconds.  Default 1.40sec
 
 // peak detection
 #ifdef ARDUINO_ARCH_ESP32
@@ -164,6 +164,10 @@ static FFTsampleType* windowFFT = nullptr;
 #include "audio_source.h"
 constexpr i2s_port_t I2S_PORT = I2S_NUM_0;       // I2S port to use (do not change !)
 constexpr int BLOCK_SIZE = 128;                  // I2S buffer size (samples)
+
+#ifndef I2S_MCLK_SAMPLE_SCALE
+#define I2S_MCLK_SAMPLE_SCALE 1.0f/24.0f
+#endif
 
 // globals
 static uint8_t inputLevel = 128;              // UI slider value
@@ -775,17 +779,17 @@ class AudioReactive : public Usermod {
     uint8_t dmType = SR_DMTYPE;
     #endif
     #ifndef I2S_SDPIN // aka DOUT
-    int8_t i2ssdPin = 32;
+    int8_t i2ssdPin = 25;
     #else
     int8_t i2ssdPin = I2S_SDPIN;
     #endif
     #ifndef I2S_WSPIN // aka LRCL
-    int8_t i2swsPin = 15;
+    int8_t i2swsPin = 26;
     #else
     int8_t i2swsPin = I2S_WSPIN;
     #endif
     #ifndef I2S_CKPIN // aka BCLK
-    int8_t i2sckPin = 14; /*PDM: set to I2S_PIN_NO_CHANGE*/
+    int8_t i2sckPin = 27; /*PDM: set to I2S_PIN_NO_CHANGE*/
     #else
     int8_t i2sckPin = I2S_CKPIN;
     #endif
@@ -1419,7 +1423,7 @@ class AudioReactive : public Usermod {
           break;
         case 4:
           DEBUGSR_PRINT("AR: Generic I2S Microphone with Master Clock - "); DEBUGSR_PRINTLN(I2S_MIC_CHANNEL_TEXT);
-          audioSource = new I2SSource(SAMPLE_RATE, BLOCK_SIZE, 1.0f/24.0f);
+          audioSource = new I2SSource(SAMPLE_RATE, BLOCK_SIZE, I2S_MCLK_SAMPLE_SCALE);
           useMicFilter = false; // I2S with Master Clock is mostly used for line-in, skip sample filtering
           delay(100);
           if (audioSource) audioSource->initialize(i2swsPin, i2ssdPin, i2sckPin, mclkPin);

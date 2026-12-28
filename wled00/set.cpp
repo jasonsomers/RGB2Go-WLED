@@ -408,6 +408,9 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
     if (t > 0) briMultiplier = t;
 
     doInitBusses = busesChanged;
+    #ifdef WLED_REBOOT_AFTER_LED_CONFIG
+    if (busesChanged) doReboot = true;
+    #endif
   }
 
   //UI
