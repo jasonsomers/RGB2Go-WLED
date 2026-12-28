@@ -1,6 +1,7 @@
 name: 'Close stale issues and PRs'
 on:
-  # Manual-only for RGB2Go fork. Run from the Actions tab when needed.
+  schedule:
+    - cron: '0 12 * * *'
   workflow_dispatch:
 
 jobs:

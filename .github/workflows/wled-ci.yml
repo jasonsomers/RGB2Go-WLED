@@ -1,8 +1,10 @@
 name: WLED CI
 
 on:
-  # Manual-only for RGB2Go fork. Run from the Actions tab when needed.
-  workflow_dispatch:
+  push:
+    branches:
+      - '*'
+  pull_request:
 
 jobs:
   wled_build:
